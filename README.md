@@ -4,7 +4,7 @@ Portfólio pessoal em forma de **área de trabalho retrô**, inspirada nos prime
 
 Feito com **React**, **Vite** e **System.css**.
 
-**Acesse:** [beautiful-fudge-a3b934.netlify.app](https://beautiful-fudge-a3b934.netlify.app)
+**Acesse:** [apresentando-eu.vercel.app](https://apresentando-eu.vercel.app)
 
 ![Área de trabalho com a janela Sobre e o player de música](docs/screenshots/desktop-sobre.png)
 
@@ -60,11 +60,8 @@ Depois, abra `http://localhost:5173`.
 | Comando | O que faz |
 |---|---|
 | `npm run dev` | Servidor local de desenvolvimento |
-| `npm run build` | Build para o GitHub Pages, em `dist/`, no caminho `/apresentando_eu/` |
-| `npm run build:netlify` | Build para hospedagem na raiz do domínio, em `dist-netlify/` |
+| `npm run build` | Build de produção, em `dist/` |
 | `npm run preview` | Abre o último build localmente |
-
-Na Vercel, o build usa a raiz do domínio automaticamente, porque a variável `VERCEL` é detectada no `vite.config.js`.
 
 ## Estrutura
 
@@ -89,9 +86,7 @@ Para editar o conteúdo, altere `src/data/portfolio.js`. Para trocar as músicas
 
 ## Publicação
 
-- **GitHub Pages:** o workflow em `.github/workflows/deploy.yml` publica a cada push na `main`.
-- **Vercel:** importe o repositório em [vercel.com/new](https://vercel.com/new). As configurações detectadas (Vite, `npm run build`, pasta `dist`) já funcionam.
-- **Netlify:** gere a pasta com `npm run build:netlify` e envie `dist-netlify` pelo painel do Netlify.
+O site é publicado na [Vercel](https://vercel.com/), ligada a este repositório: cada push na `main` gera uma nova versão automaticamente (build `npm run build`, pasta `dist`).
 
 ## Músicas
 
