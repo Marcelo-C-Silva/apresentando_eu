@@ -12,6 +12,8 @@
     <link rel="canonical" href="https://apresentando-eu.vercel.app/" />
     <link rel="icon" type="image/png" href="/assets/favicon.png" />
     <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
+    <!-- A foto da janela Sobre é o maior elemento da primeira tela: carrega cedo. -->
+    <link rel="preload" as="image" href="/assets/img/img-header.webp" fetchpriority="high" />
 
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="pt_BR" />
@@ -56,11 +58,16 @@
       <!-- Conteúdo para buscadores e para quem navega sem JavaScript. O React o substitui ao iniciar. -->
       <main id="static-content">
         <h1>João Marcelo Carneiro da Silva</h1>
-        <p>Desenvolvedor Full Stack em Fortaleza, CE, com experiência em C#, .NET, Blazor, Ruby on Rails e Angular.</p>
+        <p>
+          Desenvolvedor Full Stack em Fortaleza, CE, com experiência em C#, .NET, Blazor, Ruby on Rails e
+          Angular.
+        </p>
         <h2>Experiência</h2>
         <ul>
           <li>Desenvolvedor Full Stack – C# / Blazor, Unichristus (2026 – atual)</li>
-          <li>Estágio em Desenvolvimento Full Stack, SEFIN – Secretaria de Finanças de Fortaleza (2024 – 2026)</li>
+          <li>
+            Estágio em Desenvolvimento Full Stack, SEFIN – Secretaria de Finanças de Fortaleza (2024 – 2026)
+          </li>
         </ul>
         <h2>Links</h2>
         <ul>
