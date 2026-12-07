@@ -3,7 +3,7 @@ import { assetPath } from '../utils/assets.js';
 
 const RESTART_THRESHOLD_SECONDS = 3;
 
-function pickRandomIndex(current, length) {
+export function pickRandomIndex(current, length) {
   if (length < 2) return current;
   const offset = 1 + Math.floor(Math.random() * (length - 1));
   return (current + offset) % length;
