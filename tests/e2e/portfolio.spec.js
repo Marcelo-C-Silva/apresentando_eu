@@ -92,13 +92,31 @@ test('o formulário de contato monta o e-mail com nome e mensagem', async ({ pag
   const contact = page.locator('[data-window-id=contact]');
   await contact.getByLabel('Seu nome').fill('Ana');
   await contact.getByLabel('Mensagem').fill('Olá, vi seu portfólio!');
-  // O texto digitado precisa aparecer: cor diferente do fundo.
+  // O texto digitado precisa ficar legível, com e sem foco: contraste de pelo menos 4,5 (WCAG AA).
   for (const field of [contact.getByLabel('Seu nome'), contact.getByLabel('Mensagem')]) {
-    const colors = await field.evaluate((element) => {
-      const style = getComputedStyle(element);
-      return [style.webkitTextFillColor || style.color, style.backgroundColor];
-    });
-    expect(colors[0]).not.toBe(colors[1]);
+    for (const focused of [false, true]) {
+      if (focused) await field.click();
+      else await page.locator('body').click({ position: { x: 5, y: 760 } });
+      const contrast = await field.evaluate((element) => {
+        const style = getComputedStyle(element);
+        const luminance = (color) => {
+          const [r, g, b] = color
+            .match(/\d+/g)
+            .slice(0, 3)
+            .map((value) => {
+              const channel = Number(value) / 255;
+              return channel <= 0.03928 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+            });
+          return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+        };
+        const [light, dark] = [
+          luminance(style.webkitTextFillColor || style.color),
+          luminance(style.backgroundColor),
+        ].sort((a, b) => b - a);
+        return (light + 0.05) / (dark + 0.05);
+      });
+      expect(contrast, `${focused ? 'com' : 'sem'} foco`).toBeGreaterThanOrEqual(4.5);
+    }
   }
   await contact.getByRole('button', { name: 'Escrever e-mail' }).click();
   const link = contact.getByRole('link', { name: 'tente por este link' });

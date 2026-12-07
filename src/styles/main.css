@@ -677,6 +677,16 @@ a {
   resize: vertical;
 }
 
+.contact-field input:focus,
+.contact-field input:focus-visible,
+.contact-field textarea:focus {
+  /* O System.css inverte o campo em foco (fundo preto); aqui ele continua legível, com contorno. */
+  color: var(--ink);
+  background: var(--active);
+  outline: 2px solid var(--ink);
+  outline-offset: 1px;
+}
+
 .contact-form .btn {
   justify-self: start;
   min-height: 34px;
