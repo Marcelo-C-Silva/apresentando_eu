@@ -31,11 +31,14 @@ No celular, aparece uma janela por vez, em tela cheia, e o player vira uma mini 
 ## Funcionalidades
 
 - **Área de trabalho retrô:** barra de menu, ícones e janelas no estilo Mac clássico.
-- **Janelas de conteúdo:** Sobre, Experiência, Projetos (com detalhe de cada projeto), Tecnologias e Contato.
+- **Janelas de conteúdo:** Sobre, Experiência, Projetos (com detalhe de cada projeto), Tecnologias, Contato e "Sobre este portfólio" (clique em Portfolio OS 2.0).
+- **Português e inglês:** botão EN/PT na barra de menu. O link `?lang=en` já abre em inglês, e a escolha fica salva.
+- **Links diretos:** cada janela tem endereço próprio, como `#/projetos/bodega-bytes`, e o detalhe do projeto tem o botão "Copiar link".
+- **Contato:** formulário que abre o aplicativo de e-mail com a mensagem pronta, sem depender de servidor.
 - **Player de música:** tocar, pausar, faixa anterior e próxima, modo aleatório e um CD que gira enquanto a música toca. A música continua ao navegar entre as janelas.
 - **Mobile:** uma janela por vez e mini barra do player, que se expande para mostrar mais controles.
 - **Currículo em PDF:** download direto pelo ícone da área de trabalho.
-- **Acessibilidade:** navegação por teclado, foco nas janelas abertas e Esc para fechar a janela ativa.
+- **Teclado e acessibilidade:** teclas 1 a 6 abrem as janelas, Esc fecha a janela da frente, e o foco acompanha a janela aberta.
 - **Compartilhamento e busca:** favicon, imagem de prévia (Open Graph) e conteúdo legível por buscadores.
 
 ## Tecnologias
@@ -43,6 +46,9 @@ No celular, aparece uma janela por vez, em tela cheia, e o player vira uma mini 
 - [React](https://react.dev/) e [Vite](https://vite.dev/)
 - [System.css](https://sakofchit.github.io/system.css/), para o visual retrô
 - [react-rnd](https://github.com/bokuweb/react-rnd), para arrastar e redimensionar janelas
+- [Vitest](https://vitest.dev/) e [Playwright](https://playwright.dev/), para os testes
+- ESLint e Prettier, para manter o código padronizado
+- [Vercel Web Analytics](https://vercel.com/docs/analytics), para contar visitas sem cookies
 
 ## Como executar
 
@@ -57,11 +63,17 @@ Depois, abra `http://localhost:5173`.
 
 ## Scripts
 
-| Comando | O que faz |
-|---|---|
-| `npm run dev` | Servidor local de desenvolvimento |
-| `npm run build` | Build de produção, em `dist/` |
-| `npm run preview` | Abre o último build localmente |
+| Comando            | O que faz                                                                             |
+| ------------------ | ------------------------------------------------------------------------------------- |
+| `npm run dev`      | Servidor local de desenvolvimento                                                     |
+| `npm run build`    | Roda o lint e os testes e, se passarem, gera o build em `dist/`                       |
+| `npm run preview`  | Abre o último build localmente                                                        |
+| `npm test`         | Testes de lógica (Vitest)                                                             |
+| `npm run test:e2e` | Testes no navegador, em desktop e celular (Playwright, usa o Google Chrome instalado) |
+| `npm run lint`     | Verifica o código com ESLint                                                          |
+| `npm run format`   | Formata o código com Prettier                                                         |
+
+Como o `build` roda o lint e os testes antes, a Vercel não publica uma versão com erro.
 
 ## Estrutura
 
@@ -70,8 +82,11 @@ src/
   components/   janelas, barra de menu, ícones e player
   data/         conteúdo do portfólio (portfolio.js) e playlist (music.js)
   hooks/        lógica do player de música
+  i18n/         textos da interface em português e inglês
   styles/       estilos do site
-  utils/        caminhos dos arquivos públicos
+  utils/        janelas, links diretos, atalhos e caminhos dos arquivos
+
+tests/e2e/      testes no navegador (Playwright)
 
 public/assets/
   desktop/      ícones da área de trabalho
@@ -82,7 +97,7 @@ public/assets/
 docs/screenshots/   imagens deste README
 ```
 
-Para editar o conteúdo, altere `src/data/portfolio.js`. Para trocar as músicas, coloque os arquivos em `public/assets/music` e edite `src/data/music.js`.
+Para editar o conteúdo, altere `src/data/portfolio.js` e a versão em inglês em `src/data/portfolio.en.js`. Para trocar as músicas, coloque os arquivos em `public/assets/music` e edite `src/data/music.js`.
 
 ## Publicação
 
