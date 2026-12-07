@@ -1,7 +1,9 @@
-import { projects } from '../data/portfolio.js';
+import { useI18n } from '../i18n/language.js';
 import { assetPath } from '../utils/assets.js';
 
 export function ProjectsWindow({ onSelectProject }) {
+  const { t, content } = useI18n();
+  const { projects } = content;
   return (
     <div className="project-grid">
       {projects.map((project) => (
@@ -13,10 +15,10 @@ export function ProjectsWindow({ onSelectProject }) {
             <button
               className="btn"
               type="button"
-              aria-label={`Ver mais sobre ${project.title}`}
+              aria-label={t('projects.moreAbout', { title: project.title })}
               onClick={() => onSelectProject(project)}
             >
-              Ver mais
+              {t('projects.more')}
             </button>
           </div>
         </article>

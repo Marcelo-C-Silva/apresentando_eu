@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { Rnd } from 'react-rnd';
+import { useI18n } from '../i18n/language.js';
 
 export function RetroWindow({
   id,
@@ -19,6 +20,7 @@ export function RetroWindow({
   onResizeStop,
 }) {
   const sectionRef = useRef(null);
+  const { t } = useI18n();
 
   useEffect(() => {
     if (focusToken > 0) sectionRef.current?.focus({ preventScroll: true });
@@ -34,12 +36,12 @@ export function RetroWindow({
       onFocus={onFocus}
     >
       <div className="title-bar retro-window__title">
-        <button aria-label={`Fechar ${title}`} className="close" type="button" onClick={onClose} />
+        <button aria-label={t('window.close', { title })} className="close" type="button" onClick={onClose} />
         <h2 className="title">{title}</h2>
         {!compact && (
           <div className="window-actions">
             <button
-              aria-label={`Minimizar ${title}`}
+              aria-label={t('window.minimize', { title })}
               className="window-action"
               type="button"
               onClick={onMinimize}
@@ -47,7 +49,7 @@ export function RetroWindow({
               _
             </button>
             <button
-              aria-label={`${maximized ? 'Restaurar' : 'Maximizar'} ${title}`}
+              aria-label={t(maximized ? 'window.restore' : 'window.maximize', { title })}
               aria-pressed={maximized}
               className="resize"
               type="button"
@@ -63,11 +65,7 @@ export function RetroWindow({
 
   if (compact) {
     return (
-      <div
-        className={`compact-window ${active ? '' : 'is-covered'}`}
-        style={{ zIndex }}
-        data-window-id={id}
-      >
+      <div className={`compact-window ${active ? '' : 'is-covered'}`} style={{ zIndex }} data-window-id={id}>
         {content}
       </div>
     );

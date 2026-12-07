@@ -1,11 +1,17 @@
-import { profile } from '../data/portfolio.js';
+import { useI18n } from '../i18n/language.js';
 import { assetPath } from '../utils/assets.js';
 
 export function ProfileWindow({ onClose }) {
+  const { t, content } = useI18n();
+  const { profile } = content;
   return (
     <div className="profile-dialog">
       <figure className="profile-dialog__portrait">
-        <img src={assetPath('img/img-header.webp')} alt={`Retrato de ${profile.displayName}`} />
+        <img
+          src={assetPath('img/img-header.webp')}
+          alt={t('profile.portrait', { name: profile.displayName })}
+          fetchPriority="high"
+        />
       </figure>
 
       <div className="profile-dialog__content">
@@ -17,13 +23,13 @@ export function ProfileWindow({ onClose }) {
 
         <p className="profile-dialog__course">{profile.course}</p>
 
-        <ul className="profile-dialog__skills" aria-label="Habilidades principais">
+        <ul className="profile-dialog__skills" aria-label={t('profile.skills')}>
           {profile.featuredSkills.map((skill) => (
             <li key={skill}>{skill}</li>
           ))}
         </ul>
 
-        <ul className="profile-dialog__highlights" aria-label="Habilidades pessoais">
+        <ul className="profile-dialog__highlights" aria-label={t('profile.softSkills')}>
           {profile.softSkills.map((item) => (
             <li key={item}>{item}</li>
           ))}
@@ -31,7 +37,7 @@ export function ProfileWindow({ onClose }) {
 
         <div className="profile-dialog__actions">
           <a className="btn retro-link" href={assetPath(profile.resume)} download>
-            Baixar Currículo
+            {t('profile.resume')}
           </a>
           <button className="btn" type="button" onClick={onClose}>
             OK

@@ -1,6 +1,8 @@
-import { courses, education, experience } from '../data/portfolio.js';
+import { useI18n } from '../i18n/language.js';
 
 export function ExperienceWindow() {
+  const { t, content } = useI18n();
+  const { courses, education, experience } = content;
   return (
     <div className="experience">
       {experience.map((job) => (
@@ -18,7 +20,7 @@ export function ExperienceWindow() {
       ))}
 
       <section className="experience__item">
-        <h3>Formação</h3>
+        <h3>{t('experience.education')}</h3>
         {education.map((item) => (
           <p key={item.title}>
             {item.title}
@@ -28,7 +30,7 @@ export function ExperienceWindow() {
       </section>
 
       <section className="experience__item">
-        <h3>Cursos</h3>
+        <h3>{t('experience.courses')}</h3>
         <ul className="experience__courses">
           {courses.map((course) => (
             <li key={`${course.title}-${course.detail}`}>

@@ -1,7 +1,8 @@
-import { technologies } from '../data/portfolio.js';
+import { useI18n } from '../i18n/language.js';
 import { assetPath } from '../utils/assets.js';
 
 export function TechnologiesWindow() {
+  const { technologies } = useI18n().content;
   return (
     <div className="technology-grid">
       {technologies.map((group) => (

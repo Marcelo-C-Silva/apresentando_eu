@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useEffectEvent, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { MenuBar } from './components/MenuBar.jsx';
 import { DesktopIcon } from './components/DesktopIcon.jsx';
 import { RetroWindow } from './components/RetroWindow.jsx';
@@ -8,68 +8,72 @@ import { TechnologiesWindow } from './components/TechnologiesWindow.jsx';
 import { ProjectsWindow } from './components/ProjectsWindow.jsx';
 import { ProjectDetailWindow } from './components/ProjectDetailWindow.jsx';
 import { ContactWindow } from './components/ContactWindow.jsx';
+import { SystemWindow } from './components/SystemWindow.jsx';
 import { CdDefs, MusicBar, MusicWindow } from './components/MusicWindow.jsx';
 import { tracks } from './data/music.js';
-import { profile } from './data/portfolio.js';
+import { profile, projects } from './data/portfolio.js';
 import { useMusicPlayer } from './hooks/useMusicPlayer.js';
+import {
+  createLanguageValue,
+  getInitialLanguage,
+  LanguageContext,
+  persistLanguage,
+} from './i18n/language.js';
 import { assetPath } from './utils/assets.js';
+import { buildRoute, parseRoute } from './utils/routes.js';
+import { getShortcutWindow } from './utils/shortcuts.js';
+import { fitToDesktop, getNextZ, getTopWindow } from './utils/windows.js';
 
 const COMPACT_QUERY = '(max-width: 760px)';
-const ICON_GUTTER = 140;
-const WINDOW_MARGIN = 12;
-const MIN_WINDOW_WIDTH = 280;
 
 const windowDefinitions = {
   // Fica primeiro para abrir atrás das demais janelas quando a tela for estreita.
   music: {
-    title: 'Player',
     defaultGeometry: { x: 900, y: 70, width: 320, height: 212 },
     defaultOpen: true,
   },
   profile: {
-    title: `Sobre ${profile.displayName}`,
     defaultGeometry: { x: 150, y: 70, width: 720, height: 500 },
     defaultOpen: true,
   },
   experience: {
-    title: 'Experiência',
     defaultGeometry: { x: 300, y: 40, width: 640, height: 580 },
     defaultOpen: false,
   },
   technologies: {
-    title: 'Tecnologias',
     defaultGeometry: { x: 180, y: 90, width: 560, height: 600 },
     defaultOpen: false,
   },
   projects: {
-    title: 'Projetos',
     defaultGeometry: { x: 620, y: 60, width: 680, height: 600 },
     defaultOpen: false,
   },
   contact: {
-    title: 'Contato',
-    defaultGeometry: { x: 820, y: 160, width: 380, height: 245 },
+    defaultGeometry: { x: 820, y: 110, width: 420, height: 420 },
+    defaultOpen: false,
+  },
+  system: {
+    defaultGeometry: { x: 760, y: 60, width: 440, height: 470 },
     defaultOpen: false,
   },
   projectDetail: {
-    title: 'Detalhes do Projeto',
     defaultGeometry: { x: 400, y: 50, width: 540, height: 620 },
     defaultOpen: false,
   },
 };
 
 const desktopIcons = [
-  { id: 'profile', icon: 'desktop/about-retro.png', label: 'Sobre Mim' },
-  { id: 'experience', icon: 'desktop/skills-retro.png', label: 'Experiência' },
-  { id: 'projects', icon: 'desktop/projects-retro.png', label: 'Projetos' },
-  { id: 'technologies', icon: 'desktop/technologies-retro.png', label: 'Tecnologias' },
-  { id: 'resume', icon: 'desktop/resume-retro.png', label: 'Currículo.pdf', download: profile.resume },
-  { id: 'contact', icon: 'desktop/contact-retro.png', label: 'Contato' },
-  { id: 'music', icon: 'desktop/music-retro.png', label: 'Player' },
+  { id: 'profile', icon: 'desktop/about-retro.png', labelKey: 'icon.profile' },
+  { id: 'experience', icon: 'desktop/skills-retro.png', labelKey: 'window.experience' },
+  { id: 'projects', icon: 'desktop/projects-retro.png', labelKey: 'window.projects' },
+  { id: 'technologies', icon: 'desktop/technologies-retro.png', labelKey: 'window.technologies' },
+  { id: 'resume', icon: 'desktop/resume-retro.png', labelKey: 'icon.resume', download: profile.resume },
+  { id: 'contact', icon: 'desktop/contact-retro.png', labelKey: 'window.contact' },
+  { id: 'music', icon: 'desktop/music-retro.png', labelKey: 'window.music' },
 ];
 
-function createInitialWindows() {
-  return Object.fromEntries(
+function createInitialWindows(route) {
+  const windows = Object.fromEntries(
     Object.entries(windowDefinitions).map(([id, definition], index) => [
       id,
       {
@@ -83,41 +87,13 @@ function createInitialWindows() {
       },
     ]),
   );
-}
 
-function clamp(value, min, max) {
-  return Math.max(min, Math.min(value, max));
-}
-
-// Calculada a cada render para que as janelas sempre caibam na área de trabalho,
-// sem perder a posição original quando a tela volta a crescer.
-function fitToDesktop(state, desktop) {
-  if (state.maximized) return { x: 0, y: 0, width: desktop.width, height: desktop.height };
-
-  const margin = state.custom ? 0 : WINDOW_MARGIN;
-  const left = state.custom ? 0 : ICON_GUTTER;
-  const width = Math.min(state.width, Math.max(desktop.width - left - margin, MIN_WINDOW_WIDTH), desktop.width);
-  const height = Math.min(state.height, desktop.height - margin * 2);
-
-  return {
-    x: clamp(state.x, Math.min(left, desktop.width - width), Math.max(desktop.width - width - margin, 0)),
-    y: clamp(state.y, margin, Math.max(desktop.height - height - margin, margin)),
-    width,
-    height,
-  };
-}
-
-// No mobile o player vira uma barra fixa, então não concorre com as janelas.
-function getTopWindow(windows, compact) {
-  const visible = Object.entries(windows).filter(
-    ([id, state]) => state.open && !state.minimized && !(compact && id === 'music'),
-  );
-  if (visible.length === 0) return null;
-  return visible.reduce((top, entry) => (entry[1].zIndex > top[1].zIndex ? entry : top))[0];
-}
-
-function getNextZ(windows) {
-  return Math.max(...Object.values(windows).map((state) => state.zIndex)) + 1;
+  // Link direto (ex.: #/projetos/bodega-bytes): a janela pedida já abre na frente.
+  const opened = route.project ? ['projects', 'projectDetail'] : route.windowId ? [route.windowId] : [];
+  opened.forEach((id, index) => {
+    windows[id] = { ...windows[id], open: true, zIndex: 100 + index };
+  });
+  return windows;
 }
 
 function useMediaQuery(query) {
@@ -157,10 +133,15 @@ export default function App() {
   const compact = useMediaQuery(COMPACT_QUERY);
   const desktopRef = useRef(null);
   const desktopSize = useElementSize(desktopRef);
-  const [windows, setWindows] = useState(createInitialWindows);
-  const [musicExpanded, setMusicExpanded] = useState(false);
+  const [initialRoute] = useState(() => parseRoute(window.location.hash, projects));
+  const [windows, setWindows] = useState(() => createInitialWindows(initialRoute));
+  const [musicExpanded, setMusicExpanded] = useState(initialRoute.windowId === 'music');
   const music = useMusicPlayer(tracks);
-  const [selectedProject, setSelectedProject] = useState(null);
+  const [selectedProjectId, setSelectedProjectId] = useState(initialRoute.project?.id ?? null);
+  const [lang, setLang] = useState(getInitialLanguage);
+  const i18n = useMemo(() => createLanguageValue(lang, setLang), [lang]);
+  const { t, content } = i18n;
+  const selectedProject = content.projects.find((project) => project.id === selectedProjectId) ?? null;
   const returnFocusTo = useRef({});
   const pendingFocus = useRef(null);
 
@@ -211,7 +192,7 @@ export default function App() {
   }
 
   function selectProject(project) {
-    setSelectedProject(project);
+    setSelectedProjectId(project.id);
     openWindow('projectDetail');
   }
 
@@ -222,16 +203,51 @@ export default function App() {
     if (element?.isConnected) element.focus({ preventScroll: true });
   }, [windows]);
 
+  const closeTopWindow = useEffectEvent(() => closeWindow(topWindow));
+
+  // O endereço acompanha a janela da frente; a janela Sobre, que é a inicial, fica sem endereço.
   useEffect(() => {
-    if (!topWindow) return undefined;
-
-    function handleKeyDown(event) {
-      if (event.key === 'Escape') closeWindow(topWindow);
+    const route = topWindow === 'profile' ? '' : buildRoute(topWindow, selectedProject);
+    if (window.location.hash !== route) {
+      window.history.replaceState(null, '', route || window.location.pathname + window.location.search);
     }
+  }, [topWindow, selectedProject]);
 
+  const openRoute = useEffectEvent(() => {
+    const { windowId, project } = parseRoute(window.location.hash, projects);
+    if (project) selectProject(project);
+    else if (windowId) openWindow(windowId);
+  });
+
+  useEffect(() => {
+    persistLanguage(lang);
+  }, [lang]);
+
+  function windowTitle(id) {
+    if (id === 'projectDetail' && selectedProject) return selectedProject.title;
+    if (id === 'profile') return t('window.profile', { name: profile.displayName });
+    return t(`window.${id}`);
+  }
+
+  // Quando a pessoa cola ou edita o endereço com a página aberta.
+  useEffect(() => {
+    window.addEventListener('hashchange', openRoute);
+    return () => window.removeEventListener('hashchange', openRoute);
+  }, []);
+
+  const handleKeyDown = useEffectEvent((event) => {
+    if (event.key === 'Escape') {
+      if (topWindow) closeTopWindow();
+      return;
+    }
+    const shortcutWindow = getShortcutWindow(event);
+    if (shortcutWindow) openWindow(shortcutWindow);
+  });
+
+  useEffect(() => {
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [topWindow]);
+  }, []);
 
   function renderWindow(id) {
     if (id === 'profile') return <ProfileWindow onClose={() => closeWindow('profile')} />;
@@ -240,6 +256,7 @@ export default function App() {
     if (id === 'projects') return <ProjectsWindow onSelectProject={selectProject} />;
     if (id === 'contact') return <ContactWindow />;
     if (id === 'music') return <MusicWindow player={music} />;
+    if (id === 'system') return <SystemWindow />;
     if (id === 'projectDetail') return <ProjectDetailWindow project={selectedProject} />;
     return null;
   }
@@ -247,74 +264,82 @@ export default function App() {
   const minimizedWindows = Object.entries(windows).filter(([, state]) => state.open && state.minimized);
 
   return (
-    <div className="portfolio-os">
-      <MenuBar onOpen={openWindow} musicPlaying={music.playing} />
-      <audio {...music.audioElement} />
-      <CdDefs />
-      <main className="desktop" ref={desktopRef} aria-label="Área de trabalho do portfólio">
-        <div className="desktop-icons" aria-label="Atalhos" inert={compact && topWindow !== null}>
-          {desktopIcons.map((item) => (
-            <DesktopIcon
-              key={item.id}
-              icon={item.icon}
-              label={item.label}
-              downloadHref={item.download && assetPath(item.download)}
-              onOpen={() => openWindow(item.id)}
-            />
-          ))}
-        </div>
-
-        {desktopSize && (
-          <div className="windows-layer">
-            {Object.entries(windowDefinitions).map(([id, definition]) => {
-              const state = windows[id];
-
-              if (!state.open || state.minimized || (compact && id === 'music')) return null;
-
-              return (
-                <RetroWindow
-                  key={id}
-                  id={id}
-                  title={id === 'projectDetail' && selectedProject ? selectedProject.title : definition.title}
-                  geometry={fitToDesktop(state, desktopSize)}
-                  zIndex={state.zIndex}
-                  active={topWindow === id}
-                  compact={compact}
-                  maximized={state.maximized}
-                  focusToken={state.focusToken}
-                  onFocus={() => bringToFront(id)}
-                  onClose={() => closeWindow(id)}
-                  onMinimize={() => minimizeWindow(id)}
-                  onToggleMaximize={() => updateWindow(id, { maximized: !state.maximized })}
-                  onDragStop={(x, y) => updateWindow(id, { x, y, custom: true })}
-                  onResizeStop={(width, height, x, y) => updateWindow(id, { width, height, x, y, custom: true })}
-                >
-                  {renderWindow(id)}
-                </RetroWindow>
-              );
-            })}
+    <LanguageContext.Provider value={i18n}>
+      <div className="portfolio-os">
+        <MenuBar onOpen={openWindow} musicPlaying={music.playing} />
+        <audio {...music.audioElement} />
+        <CdDefs />
+        <main className="desktop" ref={desktopRef} aria-label={t('desktop.label')}>
+          <div
+            className="desktop-icons"
+            aria-label={t('desktop.icons')}
+            inert={compact && topWindow !== null}
+          >
+            {desktopIcons.map((item) => (
+              <DesktopIcon
+                key={item.id}
+                icon={item.icon}
+                label={t(item.labelKey)}
+                downloadHref={item.download && assetPath(item.download)}
+                onOpen={() => openWindow(item.id)}
+              />
+            ))}
           </div>
+
+          {desktopSize && (
+            <div className="windows-layer">
+              {Object.keys(windowDefinitions).map((id) => {
+                const state = windows[id];
+
+                if (!state.open || state.minimized || (compact && id === 'music')) return null;
+
+                return (
+                  <RetroWindow
+                    key={id}
+                    id={id}
+                    title={windowTitle(id)}
+                    geometry={fitToDesktop(state, desktopSize)}
+                    zIndex={state.zIndex}
+                    active={topWindow === id}
+                    compact={compact}
+                    maximized={state.maximized}
+                    focusToken={state.focusToken}
+                    onFocus={() => bringToFront(id)}
+                    onClose={() => closeWindow(id)}
+                    onMinimize={() => minimizeWindow(id)}
+                    onToggleMaximize={() => updateWindow(id, { maximized: !state.maximized })}
+                    onDragStop={(x, y) => updateWindow(id, { x, y, custom: true })}
+                    onResizeStop={(width, height, x, y) =>
+                      updateWindow(id, { width, height, x, y, custom: true })
+                    }
+                  >
+                    {renderWindow(id)}
+                  </RetroWindow>
+                );
+              })}
+            </div>
+          )}
+        </main>
+
+        {compact && windows.music.open && (
+          <MusicBar
+            player={music}
+            expanded={musicExpanded}
+            onToggleExpanded={() => setMusicExpanded((current) => !current)}
+            onClose={() => closeWindow('music')}
+          />
         )}
-      </main>
 
-      {compact && windows.music.open && (
-        <MusicBar
-          player={music}
-          expanded={musicExpanded}
-          onToggleExpanded={() => setMusicExpanded((current) => !current)}
-          onClose={() => closeWindow('music')}
-        />
-      )}
-
-      {!compact && minimizedWindows.length > 0 && (
-        <footer className="dock" aria-label="Janelas minimizadas">
-          {minimizedWindows.map(([id]) => (
-            <button className="dock__item" type="button" key={id} onClick={() => openWindow(id)}>
-              {windowDefinitions[id].title}
-            </button>
-          ))}
-        </footer>
-      )}
-    </div>
+        {!compact && minimizedWindows.length > 0 && (
+          <footer className="dock" aria-label={t('desktop.dock')}>
+            {minimizedWindows.map(([id]) => (
+              <button className="dock__item" type="button" key={id} onClick={() => openWindow(id)}>
+                {windowTitle(id)}
+              </button>
+            ))}
+          </footer>
+        )}
+      </div>
+    </LanguageContext.Provider>
   );
 }
