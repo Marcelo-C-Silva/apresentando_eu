@@ -669,6 +669,9 @@ a {
   width: 100%;
   padding: 6px 8px;
   font: inherit;
+  /* O System.css deixa o texto do textarea branco; aqui ele fica preto sobre branco. */
+  color: var(--ink);
+  -webkit-text-fill-color: var(--ink);
   background: var(--active);
   border: 2px solid var(--line);
   resize: vertical;

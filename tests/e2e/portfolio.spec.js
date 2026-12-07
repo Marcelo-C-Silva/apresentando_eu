@@ -92,6 +92,14 @@ test('o formulário de contato monta o e-mail com nome e mensagem', async ({ pag
   const contact = page.locator('[data-window-id=contact]');
   await contact.getByLabel('Seu nome').fill('Ana');
   await contact.getByLabel('Mensagem').fill('Olá, vi seu portfólio!');
+  // O texto digitado precisa aparecer: cor diferente do fundo.
+  for (const field of [contact.getByLabel('Seu nome'), contact.getByLabel('Mensagem')]) {
+    const colors = await field.evaluate((element) => {
+      const style = getComputedStyle(element);
+      return [style.webkitTextFillColor || style.color, style.backgroundColor];
+    });
+    expect(colors[0]).not.toBe(colors[1]);
+  }
   await contact.getByRole('button', { name: 'Escrever e-mail' }).click();
   const link = contact.getByRole('link', { name: 'tente por este link' });
   const href = decodeURIComponent(await link.getAttribute('href'));
