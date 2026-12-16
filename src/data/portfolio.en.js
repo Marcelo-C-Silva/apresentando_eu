@@ -3,6 +3,7 @@ export const profileEn = {
   role: 'Full Stack Developer',
   location: 'Fortaleza, Brazil',
   course: 'Systems Analysis and Development (expected 2027)',
+  resume: 'docs/Resume_Joao_Marcelo.pdf',
   featuredSkills: ['C#, .NET and Blazor', 'Ruby on Rails', 'Angular', 'PostgreSQL and Docker'],
   softSkills: ['Clean, organized code', 'Proactivity', 'Focus on user experience'],
 };

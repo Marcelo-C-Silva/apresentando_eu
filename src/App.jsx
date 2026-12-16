@@ -67,7 +67,7 @@ const desktopIcons = [
   { id: 'experience', icon: 'desktop/skills-retro.png', labelKey: 'window.experience' },
   { id: 'projects', icon: 'desktop/projects-retro.png', labelKey: 'window.projects' },
   { id: 'technologies', icon: 'desktop/technologies-retro.png', labelKey: 'window.technologies' },
-  { id: 'resume', icon: 'desktop/resume-retro.png', labelKey: 'icon.resume', download: profile.resume },
+  { id: 'resume', icon: 'desktop/resume-retro.png', labelKey: 'icon.resume', downloadKey: 'resume' },
   { id: 'contact', icon: 'desktop/contact-retro.png', labelKey: 'window.contact' },
   { id: 'music', icon: 'desktop/music-retro.png', labelKey: 'window.music' },
 ];
@@ -280,7 +280,7 @@ export default function App() {
                 key={item.id}
                 icon={item.icon}
                 label={t(item.labelKey)}
-                downloadHref={item.download && assetPath(item.download)}
+                downloadHref={item.downloadKey && assetPath(content.profile[item.downloadKey])}
                 onOpen={() => openWindow(item.id)}
               />
             ))}

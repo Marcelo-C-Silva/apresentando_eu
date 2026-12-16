@@ -139,6 +139,22 @@ test.describe('idioma', () => {
     await expect(page.locator('.menu-navigation')).toContainText('Projetos');
   });
 
+  test('cada idioma baixa o seu currículo', async ({ page }) => {
+    for (const [url, file] of [
+      ['/?lang=pt', 'Curriculo_Joao_Marcelo.pdf'],
+      ['/?lang=en', 'Resume_Joao_Marcelo.pdf'],
+    ]) {
+      await page.goto(url);
+      const links = page.locator('a[download]');
+      await expect(links).toHaveCount(2);
+      for (const link of await links.all()) {
+        await expect(link).toHaveAttribute('href', new RegExp(`${file}$`));
+      }
+      const response = await page.request.get(await links.first().getAttribute('href'));
+      expect(response.headers()['content-type']).toContain('application/pdf');
+    }
+  });
+
   test('o link com ?lang=en abre um projeto em inglês', async ({ page }) => {
     await page.goto('/?lang=en#/projetos/prototype-bodega');
     const detail = page.locator('[data-window-id=projectDetail]');
