@@ -111,6 +111,17 @@ export const technologies = [
 
 export const projects = [
   {
+    id: 'crm-bebes',
+    title: 'CRM Mamães e Bebês',
+    image: 'img/crm-bebes.webp',
+    context: 'Projeto full stack | 2026',
+    summary: 'CRM para estúdio de fotografia newborn que avisa a hora certa de falar com cada cliente.',
+    description:
+      'A partir da data prevista do parto, o sistema calcula sozinho os lembretes de cada etapa: orçamento, 28 e 32 semanas, nascimento, ensaio, entrega e os marcos do bebê. Cada lembrete abre o WhatsApp com a mensagem pronta. Tem funil de vendas e métricas. Os dados ficam no Supabase com login e regras de segurança (RLS) por usuária. Um job no GitHub Actions manda todo dia um resumo no Telegram e um backup criptografado (AES-256-GCM). Publicado na Cloudflare, com mais de 120 testes unitários.',
+    technologies: [tech.javascript, tech.html, tech.css, tech.postgresql, tech.github],
+    links: [],
+  },
+  {
     id: 'automacao-matricula',
     title: 'Automação de Pré-Matrículas',
     image: 'img/automacao-matricula.svg',

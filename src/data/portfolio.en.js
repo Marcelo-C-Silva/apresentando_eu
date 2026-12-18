@@ -60,6 +60,14 @@ const linkLabelsEn = {
 };
 
 export const projectsEn = {
+  'crm-bebes': {
+    title: 'Moms & Babies CRM',
+    context: 'Full stack project | 2026',
+    summary:
+      'CRM for a newborn photography studio that tells you the right time to reach out to each client.',
+    description:
+      'Starting from the due date, the system works out the reminders for every stage on its own: quote follow-up, 28 and 32 weeks, birth, photo session, delivery and the baby’s milestones. Each reminder opens WhatsApp with a ready-made message. It includes a sales funnel and metrics. Data lives in Supabase with sign-in and per-user row-level security (RLS). A GitHub Actions job sends a daily summary to Telegram along with an encrypted backup (AES-256-GCM). Deployed on Cloudflare, with over 120 unit tests.',
+  },
   'automacao-matricula': {
     title: 'Pre-Enrollment Automation',
     context: 'Featured project | 2026',
