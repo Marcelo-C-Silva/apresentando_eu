@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { projects } from '../../src/data/portfolio.js';
 
 const menu = (page, label) => page.locator('.menu-navigation').getByRole('button', { name: label });
 
@@ -180,7 +181,7 @@ test.describe('extras', () => {
     await page.goto('/');
     await page.getByRole('button', { name: /Sobre este portfólio/ }).click();
     const system = page.locator('[data-window-id=system]');
-    await expect(system).toContainText('7 projetos');
+    await expect(system).toContainText(`${projects.length} projetos`);
     await expect(system.getByRole('link', { name: 'Ver o código no GitHub' })).toBeVisible();
   });
 });
