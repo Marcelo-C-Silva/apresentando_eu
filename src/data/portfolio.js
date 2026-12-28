@@ -120,7 +120,10 @@ export const projects = [
     description:
       'Catálogo pesquisável de jogos, com filtros por ano e plataforma e página de detalhes, alimentado pela API da IGDB. Também separa os consoles por geração e tem uma linha do tempo com 34 marcos, de 1972 a 2025. Feito em C# e .NET 10 com Blazor, em camadas, com testes automatizados e layout pensado primeiro para o celular. O banco PostgreSQL, com Entity Framework Core, já está preparado para a próxima etapa: a coleção pessoal de cada visitante.',
     technologies: [tech.csharp, tech.dotnet, tech.blazor, tech.postgresql, tech.html, tech.css],
-    links: [{ label: 'Ver código', href: 'https://github.com/Marcelo-C-Silva/PixelArchive' }],
+    links: [
+      { label: 'Ver site', href: 'https://pixelarchive-two.vercel.app/' },
+      { label: 'Ver código', href: 'https://github.com/Marcelo-C-Silva/PixelArchive' },
+    ],
   },
   {
     id: 'crm-bebes',
