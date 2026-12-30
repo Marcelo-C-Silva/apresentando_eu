@@ -1,0 +1,42 @@
+name: Testes
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+# Um push novo no mesmo PR cancela a execução anterior.
+concurrency:
+  group: testes-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  testes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Instalar dependências
+        run: npm ci
+
+      - name: Conferir formatação
+        run: npm run format:check
+
+      # O build roda antes o ESLint e os testes de lógica (script prebuild).
+      - name: Lint, testes de lógica e build
+        run: npm run build
+
+      # Usa o Google Chrome que já vem instalado no ubuntu-latest.
+      - name: Testes no navegador
+        run: npm run test:e2e
