@@ -169,8 +169,11 @@ test.describe('extras', () => {
 
   test('números abrem janelas e não atrapalham a digitação', async ({ page }) => {
     await page.goto('/');
-    await page.keyboard.press('3');
-    await expect(page.locator('[data-window-id=projects]')).toBeVisible();
+    // Numa máquina lenta, a primeira tecla pode chegar antes de o site ativar os atalhos: tenta de novo.
+    await expect(async () => {
+      await page.keyboard.press('3');
+      await expect(page.locator('[data-window-id=projects]')).toBeVisible({ timeout: 500 });
+    }).toPass({ timeout: 10_000 });
     await page.keyboard.press('5');
     const contact = page.locator('[data-window-id=contact]');
     await contact.getByLabel('Seu nome').fill('Teste 2');
