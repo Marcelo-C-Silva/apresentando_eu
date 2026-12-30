@@ -118,7 +118,7 @@ export const projects = [
     summary:
       'Museu digital de videogames, com catálogo de jogos e consoles e visual da internet dos anos 2000.',
     description:
-      'Catálogo pesquisável de jogos, com filtros por ano e plataforma e página de detalhes, alimentado pela API da IGDB. Também separa os consoles por geração e tem uma linha do tempo com 34 marcos, de 1972 a 2025. Feito em C# e .NET 10 com Blazor, em camadas, com testes automatizados e layout pensado primeiro para o celular. O banco PostgreSQL, com Entity Framework Core, já está preparado para a próxima etapa: a coleção pessoal de cada visitante.',
+      'Catálogo pesquisável de jogos, com filtros por ano e plataforma e página de detalhes, alimentado pela API da IGDB. Também separa os consoles por geração e tem uma linha do tempo com 34 marcos, de 1972 a 2025. Feito em C# e .NET 10 com Blazor, em camadas, com testes automatizados e layout pensado primeiro para o celular. Tem player de música que continua tocando entre as páginas, visualizador de imagens e contador de visitantes, com um registro por aparelho, guardado em PostgreSQL com Entity Framework Core. Publicado na Vercel, com Docker.',
     technologies: [tech.csharp, tech.dotnet, tech.blazor, tech.postgresql, tech.html, tech.css],
     links: [
       { label: 'Ver site', href: 'https://pixelarchive-two.vercel.app/' },

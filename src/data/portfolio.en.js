@@ -64,7 +64,7 @@ export const projectsEn = {
     context: 'Full stack project | 2026',
     summary: 'Digital video game museum with a catalog of games and consoles and an early-2000s web look.',
     description:
-      'A searchable game catalog with year and platform filters and detail pages, powered by the IGDB API. It also groups consoles by generation and has a timeline with 34 milestones, from 1972 to 2025. Built in C# and .NET 10 with Blazor, in layers, with automated tests and a mobile-first layout. The PostgreSQL database, using Entity Framework Core, is already set up for the next step: a personal collection for each visitor.',
+      'A searchable game catalog with year and platform filters and detail pages, powered by the IGDB API. It also groups consoles by generation and has a timeline with 34 milestones, from 1972 to 2025. Built in C# and .NET 10 with Blazor, in layers, with automated tests and a mobile-first layout. It has a music player that keeps playing between pages, an image viewer and a visitor counter, with one count per device, stored in PostgreSQL through Entity Framework Core. Deployed on Vercel with Docker.',
   },
   'crm-bebes': {
     title: 'Moms & Babies CRM',
